@@ -330,15 +330,23 @@ $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()})
 
 // ---------- speech (ElevenLabs recordings in audio/<word-id>-a.mp3 and -b.mp3) ----------
 let tts=null,muted=false,clip=null,clipDone=null;
+// Voice clips play through Web Audio: on phones only the first tap unlocks sound, and this keeps it unlocked for every slide.
+const BUF={};
+function ac(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running'&&AC.resume)AC.resume();try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}return AC}catch(e){return null}}
+function getBuf(k){const c=ac();if(!c)return Promise.reject();if(!BUF[k])BUF[k]=fetch('audio/'+k+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>c.decodeAudioData(b,ok,no))).catch(e=>{delete BUF[k];throw e});return BUF[k]}
+function preload(ks){ks.forEach(k=>{if(k)getBuf(k).catch(()=>{})})}
 function playClip(k){if(muted||!k)return Promise.resolve();hush();
-  return new Promise(res=>{const r=()=>{duck(false);res()};try{const a=new Audio('audio/'+k+'.mp3');clip=a;clipDone=r;a.onended=r;a.onerror=r;duck(true);const p=a.play();if(p&&p.catch)p.catch(()=>r())}catch(e){r()}})}
+  return new Promise(res=>{let done=false;const r=()=>{if(done)return;done=true;duck(false);res()};clipDone=r;
+    getBuf(k).then(buf=>{if(clipDone!==r)return;const s=AC.createBufferSource();s.buffer=buf;s.connect(AC.destination);s.onended=r;
+      clip={pause(){s.onended=null;try{s.stop()}catch(e){}}};duck(true);s.start()})
+    .catch(()=>{if(clipDone!==r)return;try{const a=new Audio('audio/'+k+'.mp3');clip=a;a.onended=r;a.onerror=r;duck(true);const p=a.play();if(p&&p.catch)p.catch(()=>r())}catch(e){r()}})})}
 // ---------- soft background music (made in the browser, no files, no credits) ----------
 let AC=null,mus=null;
 function note(f,t,dur,vol,out){const o=AC.createOscillator(),o2=AC.createOscillator(),e=AC.createGain(),e2=AC.createGain();
   o.type='sine';o.frequency.value=f;o2.type='triangle';o2.frequency.value=f*2;e2.gain.value=.2;o2.connect(e2);e2.connect(e);o.connect(e);e.connect(out);
   e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(vol,t+.04);e.gain.exponentialRampToValueAtTime(.0005,t+dur);
   o.start(t);o2.start(t);o.stop(t+dur+.1);o2.stop(t+dur+.1)}
-function musicStart(){if(muted||mus)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.resume)AC.resume();
+function musicStart(){if(muted||mus)return;try{if(!ac())return;
   const g=AC.createGain();g.gain.setValueAtTime(0,AC.currentTime);g.gain.linearRampToValueAtTime(.5,AC.currentTime+2);g.connect(AC.destination);
   const d=AC.createDelay();d.delayTime.value=.33;const fb=AC.createGain();fb.gain.value=.3;d.connect(fb);fb.connect(d);d.connect(g);
   const bus=AC.createGain();bus.connect(g);bus.connect(d);
@@ -370,7 +378,7 @@ function scenes(w){const d='Day '+w.d;return[
 function openVideo(id){const w=byId(id);if(!w)return;closeSheet();
   V={w,S:scenes(w),i:0,paused:false,tok:0,t0:0,dur:0,raf:0};touch();P.seen=P.seen||{};P.seen[w.id]=1;save();renderHeader();
   $('#vday').textContent='Day '+w.d;$('#bars').innerHTML=V.S.map(()=>'<i><b></b></i>').join('');
-  $('#player').hidden=false;setIcons();musicStart();show(0);$('#vclose').focus()}
+  $('#player').hidden=false;setIcons();preload(V.S.map(s=>s.a));musicStart();show(0);$('#vclose').focus()}
 function setIcons(){$('#vplay').innerHTML=V&&V.paused?I.play:I.pause;$('#vplay').setAttribute('aria-label',V&&V.paused?'Play':'Pause');$('#vsound').innerHTML=muted?I.mute:I.sound;$('#vsound').setAttribute('aria-label',muted?'Turn sound on':'Mute')}
 async function show(i){if(!V)return;V.i=Math.max(0,Math.min(i,V.S.length-1));const tok=++V.tok,s=V.S[V.i];hush();
   $('#vbg').innerHTML=sceneSVG(V.w.d+V.i);$('#scene').innerHTML=`<div class="vcard">${s.c}</div>`;
@@ -450,7 +458,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(d.watch){openVideo(d.watch)}else if(d.open){openSheet(d.open)}else if(d.close!==undefined){closeSheet()}
   else if(d.learn){setLearned(d.learn,!P.learned[d.learn]);if(!$('#sheet').hidden)openSheet(d.learn)}
   else if(d.save){setSaved(d.save,!P.saved[d.save]);if(!$('#sheet').hidden)openSheet(d.save)}
-  else if(d.say){playClip(d.say+'-a')}
+  else if(d.say){ac();playClip(d.say+'-a')}
   else if(d.vlearn){P.learned[d.vlearn]=Date.now();touch();save();b.className='btn on';b.innerHTML=I.check+' Learned';renderHeader()}
   else if(d.vagain!==undefined){V&&show(0)}
   else if(d.f){filt=d.f;renderWords()}
