@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily English Words</title>
+<meta name="description" content="Learn one new English word every day with a short narrated video, quizzes and your own word garden. Free, no sign-up.">
+<meta property="og:title" content="Daily English Words">
+<meta property="og:description" content="Learn one new English word every day. Free, no sign-up.">
+<link rel="icon" href="thumb.png">
+<meta name="claude:search" content="A vocabulary learning app for a daily English word series. Learners watch a short narrated story video for each word, search every word by day, practise with quizzes, and track their own progress and streak. Soft watercolour look with golden light, pastel greens and sky blues, like a word-of-the-day flashcard app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: gentle, warm, encouraging; a daily ritual, not a test.
+IDEA: a watercolour storybook of words — each word is a page you can watch, keep and grow.
+PICTURE: hand-painted hills, sun and clouds behind a cream card; progress is a garden of leaves.
+COLOUR and TYPE: golden peach sky, pastel green hills, sky blue; navy + warm brown ink. Fraunces for words, Nunito for reading.
+LAYOUT: one phone-width column; tabs at the bottom on phones, top on wide screens.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#fbf4e8,#151b2b);--paper:light-dark(#fffaf1,#1f2740);--ink:light-dark(#283452,#f3ead9);--soft:light-dark(#6a5a4c,#c9bda9);
+--brown:light-dark(#7a4527,#f0b98c);--red:light-dark(#a3332e,#ff9b8f);--green:light-dark(#4f8a5b,#8fd19c);--leaf:light-dark(#cfe5c6,#2e4a3a);
+--peach:light-dark(#f7d3b3,#5a3f3a);--sky:light-dark(#cfe6f3,#24365a);--line:light-dark(#eadfcd,#2f3a58);--gold:#e9a24a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.disp{font-family:Fraunces,Georgia,serif;font-weight:700;letter-spacing:-.01em}
+header{display:flex;align-items:center;gap:12px;padding:14px max(4vw,16px);max-width:760px;margin:0 auto}
+header h1{font-size:20px;margin:0;flex:1;line-height:1.1}
+.stat{display:flex;align-items:center;gap:6px;font-weight:800;font-size:15px;background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:6px 12px;white-space:nowrap}
+.stat svg{width:18px;height:18px}
+main{max-width:760px;margin:0 auto;padding:0 max(4vw,16px) 110px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--line);z-index:5}
+nav.tabs a{flex:1;max-width:150px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border-radius:14px;color:var(--soft);text-decoration:none;font-size:13px;font-weight:700;min-height:48px}
+nav.tabs a svg{width:22px;height:22px}
+nav.tabs a[aria-current]{color:var(--brown);background:var(--peach)}
+@media(min-width:760px){nav.tabs{position:sticky;top:0;bottom:auto;border:0;border-bottom:1px solid var(--line)}nav.tabs a{flex-direction:row;justify-content:center;gap:8px;font-size:15px}main{padding-bottom:60px}}
+section[hidden]{display:none}
+.hero{position:relative;border-radius:28px;overflow:hidden;min-height:440px;display:grid;place-items:center;padding:28px 16px;margin-top:6px;isolation:isolate}
+.hero>svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.card{background:rgba(255,249,238,.9);color:#2b3656;border-radius:26px;padding:22px 20px;text-align:center;box-shadow:0 10px 30px rgba(120,80,40,.18);width:min(100%,440px)}
+.card .tag{display:inline-block;font-size:13px;font-weight:800;color:#7a4527;background:#fbe1c6;border-radius:99px;padding:3px 12px}
+.card .w{font-size:clamp(38px,10vw,54px);line-height:1.05;margin:10px 0 4px;color:#7a4527;overflow-wrap:break-word}
+.card .p{font-weight:700;color:#a3332e;font-size:18px}
+.card .m{font-size:18px;margin:10px 0 0}
+.leaf{display:block;margin:10px auto;width:70px;height:14px;color:#7fae7a}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 18px;border-radius:99px;border:1.5px solid var(--line);background:var(--paper);font-weight:800;font-size:15px}
+.btn svg{width:20px;height:20px}
+.btn.main{background:#a3332e;border-color:#a3332e;color:#fff8ef}
+.card .btn{background:#fffaf1;border-color:#ead8bf;color:#2b3656}
+.card .btn.main{background:#a3332e;color:#fff8ef;border-color:#a3332e}
+.btn.on{background:var(--leaf);border-color:var(--green);color:var(--ink)}
+.card .btn.on{background:#d9ecd1;border-color:#6aa06e}
+h2{font-family:Fraunces,Georgia,serif;font-size:26px;line-height:1.1;margin:28px 0 12px}
+.muted{color:var(--soft);font-size:14px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chip{border:1.5px solid var(--line);background:var(--paper);border-radius:99px;padding:7px 14px;font-weight:700;font-size:14px;min-height:40px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.search{width:100%;font-size:16px;padding:13px 16px;border-radius:16px;border:1.5px solid var(--line);background:var(--paper)}
+.list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.item{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:12px 14px;min-height:64px}
+.day{font-size:12px;font-weight:800;color:var(--brown);background:var(--peach);border-radius:12px;text-align:center;padding:6px 2px;line-height:1.1}
+.day b{display:block;font-size:19px}
+.item .t{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:19px;line-height:1.2}
+.item .s{font-size:14px;color:var(--soft);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.ok{width:26px;height:26px;color:var(--green)}
+.empty{padding:30px;text-align:center;color:var(--soft)}
+/* sheet */
+.sheet{position:fixed;inset:0;background:rgba(20,20,30,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet[hidden]{display:none}
+.sheet>div{background:var(--paper);width:min(100%,620px);max-height:92vh;overflow:auto;border-radius:26px 26px 0 0;padding:22px max(5vw,18px) calc(26px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.sheet{align-items:center}.sheet>div{border-radius:26px}}
+.sheet h3{font-family:Fraunces,Georgia,serif;font-size:40px;line-height:1.05;margin:6px 0 2px;color:var(--brown);overflow-wrap:break-word}
+.sheet .p{color:var(--red);font-weight:800;font-size:18px}
+.blk{border-top:1px solid var(--line);padding:12px 0}
+.blk h4{margin:0 0 4px;font-size:14px;color:var(--soft)}
+.blk p,.blk ul{margin:0}.blk ul{padding-left:20px}
+.x{float:right;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);display:grid;place-items:center}
+.x svg{width:20px;height:20px}
+/* quiz */
+.qcard{background:var(--paper);border:1px solid var(--line);border-radius:24px;padding:22px 18px}
+.qbar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin-bottom:16px}.qbar i{display:block;height:100%;background:var(--green);transition:width .3s}
+.qq{font-size:20px;font-weight:700;margin:6px 0 16px}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;padding:14px 16px;border-radius:16px;border:1.5px solid var(--line);background:var(--bg);font-weight:800;font-size:17px;min-height:52px}
+.opt.right{background:var(--leaf);border-color:var(--green)}.opt.wrong{border-color:var(--red);color:var(--red)}
+.big{font-family:Fraunces,Georgia,serif;font-size:56px;line-height:1;color:var(--brown)}
+/* progress */
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kpi{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:14px;text-align:center}
+.kpi b{display:block;font-family:Fraunces,Georgia,serif;font-size:clamp(28px,7vw,40px);line-height:1.1;color:var(--brown)}
+.kpi span{font-size:13px;color:var(--soft);font-weight:700}
+.garden{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin-top:10px}
+.plant{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:8px 4px;text-align:center;font-size:12px;font-weight:700;color:var(--soft)}
+.plant svg{width:34px;height:34px;display:block;margin:0 auto 2px}
+.plant.l{color:var(--ink)}
+.bar{height:12px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#8fc29a,#4f8a5b)}
+form.add{display:grid;gap:10px}
+form.add label{display:grid;gap:4px;font-size:14px;font-weight:700}
+form.add input,form.add textarea{font-size:16px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg)}
+.two{display:grid;grid-template-columns:90px minmax(0,1fr);gap:10px}
+.note{font-size:13px;color:var(--soft);margin-top:8px}
+/* video player */
+.player{position:fixed;inset:0;background:#0f1320;z-index:40;display:grid;place-items:center}
+.player[hidden]{display:none}
+.stage{container-type:size;position:relative;height:min(100vh,calc(100vw*16/9));aspect-ratio:9/16;max-width:100vw;overflow:hidden;isolation:isolate;background:#f6d8b4}
+.stage>svg{position:absolute;inset:-4%;width:108%;height:108%;z-index:-1;animation:drift 14s ease-in-out infinite alternate}
+@keyframes drift{to{transform:scale(1.06) translate(-1.5%,-1%)}}
+.bars{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:4px;z-index:3}
+.bars i{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.5);overflow:hidden}
+.bars i b{display:block;height:100%;width:0;background:#fff}
+.ptop{position:absolute;top:24px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;z-index:3}
+.dtag{font-weight:800;font-size:14px;color:#7a4527;background:rgba(255,246,232,.9);border-radius:99px;padding:5px 12px}
+.pbtns{display:flex;gap:8px}
+.pbtns button{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,246,232,.9);color:#2b3656;display:grid;place-items:center}
+.pbtns svg{width:20px;height:20px}
+.scene{position:absolute;inset:0;display:grid;place-items:center;padding:80px 7% 70px}
+.vcard{background:rgba(255,249,238,.9);color:#2b3656;border-radius:30px;padding:clamp(18px,5%,32px) clamp(14px,5%,26px);text-align:center;width:100%;box-shadow:0 12px 34px rgba(110,70,30,.2);animation:rise .7s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(18px) scale(.98)}}
+.vcard .lab{font-weight:800;color:#7a4527;font-size:clamp(13px,2.2cqh,19px)}
+.vcard .vw{font-family:Fraunces,Georgia,serif;font-weight:700;color:#7a4527;font-size:min(13cqw,6.4cqh);line-height:1.05;margin:8px 0 6px;overflow-wrap:break-word}
+.vcard .vp{font-weight:800;color:#a3332e;font-size:clamp(15px,2.8cqh,24px)}
+.vcard .vh{font-family:Fraunces,Georgia,serif;font-size:clamp(19px,3.6cqh,32px);line-height:1.2;color:#2b3656;margin:6px 0 0}
+.vcard .pill{display:inline-block;background:#a3332e;color:#fff6ea;border-radius:99px;padding:5px 16px;font-weight:800;font-size:clamp(13px,2.2cqh,19px);margin-top:6px}
+.vcard .vt{font-size:clamp(15px,2.9cqh,26px);line-height:1.35;margin:8px 0 0;font-weight:600}
+.vcard .vt+.leaf{margin:6px auto}
+.vcard .tip{font-size:clamp(13px,2.2cqh,19px);color:#7a4527;background:#fbe8d2;border-radius:14px;padding:8px 12px;margin-top:12px;font-weight:700}
+.tapL,.tapR{position:absolute;top:70px;bottom:0;width:35%;z-index:2;background:none;border:0}
+.tapL{left:0}.tapR{right:0}
+.vcard .btn{position:relative;z-index:4}
+.cap{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:3;color:#fff;font-size:13px;font-weight:700;background:rgba(30,30,50,.45);padding:4px 12px;border-radius:99px;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.stage>svg,.vcard{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1 class="disp">Daily English Words</h1>
+  <span class="stat" title="Day streak"><svg viewBox="0 0 24 24" fill="#e9a24a"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-6 1-9.5z"/></svg><span id="streak">0</span></span>
+  <span class="stat" title="Words learned"><svg viewBox="0 0 24 24" fill="#4f8a5b"><path d="M5 19C5 10 11 5 20 4c-1 9-6 15-15 15zm0 0 7-7"/></svg><span id="lcount">0</span></span>
+</header>
+<nav class="tabs" aria-label="Sections">
+  <a href="#today" data-v="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg>Today</a>
+  <a href="#words" data-v="words"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></svg>Words</a>
+  <a href="#practice" data-v="practice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7M12 17h.01"/></svg>Practice</a>
+  <a href="#progress" data-v="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Progress</a>
+</nav>
+<main>
+  <section id="v-today"></section>
+  <section id="v-words" hidden>
+    <h2>All words</h2>
+    <input class="search" id="q" type="search" placeholder="Search a word or meaning" aria-label="Search words">
+    <div class="chips" id="filters"></div>
+    <ul class="list" id="wlist"></ul>
+  </section>
+  <section id="v-practice" hidden></section>
+  <section id="v-progress" hidden></section>
+</main>
+
+<div class="sheet" id="sheet" hidden><div role="dialog" aria-modal="true" aria-labelledby="sw" id="sbody"></div></div>
+
+<div class="player" id="player" hidden>
+  <div class="stage" id="stage">
+    <svg id="vbg" viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice"></svg>
+    <div class="bars" id="bars"></div>
+    <div class="ptop"><span class="dtag" id="vday"></span><div class="pbtns">
+      <button id="vplay" aria-label="Pause"></button>
+      <button id="vsound" aria-label="Sound"></button>
+      <button id="vclose" aria-label="Close video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div></div>
+    <button class="tapL" id="tapL" aria-label="Previous scene"></button>
+    <button class="tapR" id="tapR" aria-label="Next scene"></button>
+    <div class="scene" id="scene"></div>
+    <div class="cap" id="vcap">Tap left or right to skip</div>
+  </div>
+</div>
+
+<script>
+{
+// ---------- words (from the Facebook series, Days 1–29) ----------
+const BASE=[
+[1,"Ephemeral","ih-FEM-er-ul","Lasting for a very short time","What beautiful thing disappears too fast?","The beauty of a sunset is ephemeral.",["A soap bubble floats, then pops","Cherry blossoms fall after one week","A rainbow fades after the rain"],"We ran outside to watch the rainbow. Two minutes later, it was gone. Some joys are ephemeral, so we enjoy them now.",""],
+[2,"Ambivalent","am-BIV-uh-lunt","Having mixed feelings about something","Happy and sad at the same time?","He is ambivalent about selling his old guitar.",["You're excited and scared about a new job","You want to move but love your home","You finish a book and feel glad and sad"],"On my last day at school, I smiled and cried. I was ready for more, but I would miss my friends. I felt ambivalent.","Say 'ambivalent about something'."],
+[3,"Ubiquitous","yoo-BIK-wih-tus","Found everywhere, all the time","What do you see everywhere you go?","Gum trees are ubiquitous in Adelaide.",["Smartphones in every hand","Coffee cups on every street","Ads on every screen"],"On the train, I looked up. Every single person was on their phone. Phones are ubiquitous now.",""],
+[4,"Pragmatic","prag-MAT-ik","Practical and sensible, focused on what really works","Dream big, or do what works?","She took a pragmatic approach to the problem.",["You cook at home to save money","You choose the job close to home","You fix the old car instead of buying new"],"We wanted a big party, but money was tight. So we had a picnic in the park. It was pragmatic, and it was lovely.",""],
+[5,"Tenacious","tuh-NAY-shus","Very determined; never giving up","Do you hold on when it gets hard?","My tenacious puppy never lets go!",["You keep applying after ten 'no's","A plant grows through a crack in a rock","You practise until you get it right"],"My friend failed her driving test three times. She booked a fourth. She passed! She is tenacious.",""],
+[6,"Equanimity","ek-wuh-NIM-ih-tee","Staying calm and steady, even when life is hard","Can you stay calm like a still lake?","He waited in the long queue with equanimity.",["Your flight is late and you just read a book","Someone is rude and you stay kind","Plans change and you take a deep breath"],"The power went out during dinner. Grandma lit a candle and kept eating, smiling. Her equanimity calmed us all.",""],
+[7,"Benevolent","beh-NEV-uh-lunt","Kind and wanting to help others","Who has the kindest heart you know?","The benevolent baker gave free bread to the hungry.",["A neighbour mows your lawn for free","A stranger pays for your coffee","Someone helps a lost child find their mum"],"Every night, the baker leaves warm bread by the door for anyone who needs it. He never asks for thanks. He is benevolent.",""],
+[8,"Prudent","PROO-dunt","Careful and wise, especially with money","Do you think before you spend?","Checking the weather before a long drive is prudent.",["You save a little every week","You carry an umbrella on a cloudy day","You read the contract before signing"],"Before our trip, Mum put money aside for emergencies. Then the car broke down. Being prudent saved us.",""],
+[9,"Nostalgia","nos-TAL-juh","A warm, sad feeling when you miss the past","Do old songs take you back?","Grandma's recipes fill our kitchen with nostalgia.",["You hear a song from your school days","You smell food from your childhood","You find old photos in a box"],"I cooked Grandma's lentil soup. The smell took me back to her small kitchen. I smiled, full of nostalgia.","Adjective: nostalgic. 'I feel nostalgic.'"],
+[10,"Gregarious","greh-GAIR-ee-us","Friendly and loves being with other people","Who is the life of the party?","Our gregarious cousin invited the whole street to dinner.",["You talk to strangers at the bus stop","You love big family dinners","You make new friends everywhere"],"At the park, my cousin said hello to everyone. By lunch, ten new friends sat on our blanket. She is so gregarious.",""],
+[11,"Inquisitive","in-KWIZ-ih-tiv","Curious and asks lots of questions","Always asking 'why?'","The inquisitive kitten opened every cupboard.",["A child asks why the sky is blue","You read every sign in the museum","You take apart a clock to see inside"],"My little brother asked fifty questions on the drive. Why do clouds move? Why is the road grey? He is so inquisitive.",""],
+[12,"Altruistic","al-troo-IS-tik","Caring about others more than yourself","Do you help without wanting anything back?","Donating blood is an altruistic act.",["You volunteer on the weekend","You give your seat to someone tired","You donate to help strangers"],"Every Saturday, my neighbour cooks for the shelter. No one pays her. She just wants to help. She is altruistic.",""],
+[13,"Gracious","GRAY-shus","Kind, polite and warm to everyone","Who makes every guest feel at home?","The gracious host made every guest feel at home.",["You thank the person who beat you","You welcome a new neighbour with tea","You smile when someone makes a mistake"],"I spilled juice on her carpet. She just laughed and said, 'Don't worry, it's only a rug.' She was so gracious.",""],
+[14,"Diligent","DIL-ih-junt","Hard-working and careful","Do you work hard every single day?","The diligent baker wakes up at 4 am every day.",["You study a little every night","You finish work carefully, not quickly","You never miss a day of practice"],"My friend learns five new words every morning before work. One year later, her English is wonderful. She is diligent.",""],
+[15,"Emphatic & Empathetic","em-FAT-ik • em-puh-THET-ik","Emphatic: saying something strongly and clearly. Empathetic: feeling what others feel.","They sound almost the same!","He gave an emphatic 'yes!' to the job. The empathetic nurse held my hand.",["Emphatic: 'No, I will NOT go!'","Empathetic: you cry when your friend cries","Empathetic: you listen without judging"],"In hospital I was scared, and the nurse sat with me. She was empathetic. When I asked if I'd be okay, her 'Yes!' was emphatic.","Emphatic = strong. Empathetic = feeling."],
+[16,"Frugal","FROO-gul","Careful not to waste money","Do you buy only what you need?","Frugal shoppers always bring a shopping list.",["You fix clothes instead of buying new","You cook leftovers for lunch","You wait for a sale"],"My grandpa reused every jar and saved every coin. He was frugal, and he paid for my first bike.",""],
+[17,"Magnanimous","mag-NAN-ih-mus","Generous and forgiving, even to people who hurt you","Can you forgive and still be kind?","The magnanimous coach thanked the team that beat us.",["You congratulate the winner after you lose","You forgive a friend's big mistake","You share the credit with your team"],"My classmate broke my favourite pen and said sorry. I still gave her a gift on her birthday. Mum said that was magnanimous.",""],
+[18,"Sanguine","SANG-gwin","Hopeful and positive, even in a hard time","Do you always see the sunny side?","Farmers stay sanguine even in a dry season.",["It rains on your picnic and you dance","You lose a job and say something better is coming","You stay hopeful on a long wait"],"Our flight was cancelled. Dad just smiled: 'An extra night by the sea!' He is always sanguine.",""],
+[19,"Perfunctory","per-FUNK-tuh-ree","Done quickly, with no real care or interest","A quick 'thanks' with no smile?","The waiter gave our table a perfunctory nod.",["A 'sorry' that doesn't feel sorry","Dishes washed but still dirty","A hug that lasts half a second"],"I showed my boss my big project. He looked for two seconds and said, 'Good.' It felt so perfunctory.",""],
+[20,"Perseverance","per-suh-VEER-uns","Not giving up, even when it takes a long time","Do you keep going, step by step?","Learning to swim took months of perseverance.",["You learn English one word a day","You keep training after losing","You rebuild after a hard year"],"My aunt learned to read at fifty. Every night, one page. Now she reads me stories. That is perseverance.","Noun: perseverance. Verb: persevere."],
+[21,"Indefatigable","in-dih-FAT-ih-guh-bul","Never getting tired; always full of energy","Do you know someone who never gets tired?","Our indefatigable teacher stays late to help every student.",["A mum who works all day and still plays games","A dog that wants to run again and again","A volunteer who helps for twelve hours"],"My grandma wakes at five, gardens, cooks, and still dances at night. We are all tired. She is indefatigable.",""],
+[22,"Nonchalant","NON-shuh-lahnt","Calm and relaxed, as if you don't care or aren't worried","Can you stay calm when everyone else panics?","She was nonchalant about her big exam.",["You shrug when the bus is late","You stay cool in a job interview","You walk away from a spider calmly"],"Our car got a flat tyre. We all panicked. My brother just said, 'No problem,' and changed it. So nonchalant.",""],
+[23,"Conscious vs Conscientious","KON-shus • kon-shee-EN-shus","Conscious: awake and aware. Conscientious: careful, hard-working, wanting to do things right.","Do you mix these two up?","After the fall, he was still conscious. She is a conscientious student.",["Conscious: you wake up after surgery","Conscious: you notice you are tired","Conscientious: you double-check your work"],"The doctor checked that I was conscious. Then the conscientious nurse checked my notes twice before giving medicine.","Conscious = aware. Conscientious = careful."],
+[24,"Reticent","RET-ih-sent","Quiet; not keen to share your thoughts or feelings","Do you keep your feelings to yourself?","He was reticent about his past.",["You say 'I'm fine' when you're not","You stay quiet in a big meeting","You don't talk about your salary"],"When we asked Dad about his childhood, he just smiled and changed the topic. He is reticent about the past.","Reticent is about speaking. Reluctant means not wanting to do something."],
+[25,"Pensive","PEN-siv","Deep in thought, often a little sad or serious","Ever sit quietly, lost in thought?","She looked pensive as she stared out the window.",["You watch the rain and think about life","You sit quietly after a big decision","You look at the sea for a long time"],"On the last night of our holiday, my sister sat on the steps looking at the stars. She was quiet and pensive.",""],
+[26,"Wistful","WIST-ful","Softly sad and longing for something from the past","Do old photos make you smile and sigh?","She gave a wistful smile at her old school.",["You walk past your old home","You hear a song from your first love","You see kids playing like you once did"],"We drove past my old school. I smiled and sighed. I missed those simple days. I felt wistful.",""],
+[27,"Trepidation","trep-ih-DAY-shun","Fear or worry about something that is coming","Nervous before something big?","I opened my exam results with trepidation.",["Before your first day at a new job","Waiting for the doctor's call","Before you speak in front of people"],"On my first flight alone, my hands were shaking. I walked to the gate with trepidation. Then the sky was beautiful.",""],
+[28,"Vicarious","vy-KAIR-ee-us","Feeling something through another person's experience","Can you feel joy through someone else?","I get vicarious joy from my friend's travel photos.",["You cry when your friend gets good news","You feel the thrill watching a race","You feel proud when your child wins"],"My friend sent me videos from Japan. I was on my sofa, but I felt like I was there. A vicarious holiday!",""],
+[29,"Complacent","kum-PLAY-sent","Too satisfied, so you stop trying or stop being careful","Too comfortable to keep growing?","Don't get complacent after one good result.",["You stop studying after one good test","You stop checking because nothing went wrong","You stop trying because things are 'fine'"],"Our team won three games and stopped training hard. Then we lost badly. We got complacent.",""]
+].map(a=>({id:slug(a[1]),d:a[0],w:a[1],p:a[2],m:a[3],h:a[4],e:a[5],x:a[6],s:a[7],t:a[8]}));
+
+function slug(s){return String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
+const LW=w=>Math.max(6,...String(w).split(/\s+/).map(x=>x.length))*.6;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+
+let extra=[];             // words added later (shared db)
+const words=()=>{const m=new Map(BASE.map(w=>[w.id,w]));for(const w of extra)m.set(w.id,w);return[...m.values()].sort((a,b)=>a.d-b.d||a.w.localeCompare(b.w))};
+const byId=id=>words().find(w=>w.id===id);
+
+// ---------- progress (per person) ----------
+const LS='dew-progress-v1';
+let P={learned:{},saved:{},right:{},quiz:{r:0,t:0},days:[]};
+try{const s=JSON.parse(localStorage.getItem(LS)||'null');if(s)P=Object.assign(P,s)}catch(e){}
+let db=null,uid=null,owner=false,saving=false,again=false,synced=false;
+function touch(){const t=today();if(!P.days.includes(t)){P.days.push(t);P.days=P.days.slice(-400)}}
+function save(){
+  try{localStorage.setItem(LS,JSON.stringify(P))}catch(e){}
+  if(!db||!uid||!synced)return;
+  if(saving){again=true;return}
+  saving=true;
+  db.doc('data/users/'+uid+'/state/progress').set(JSON.parse(JSON.stringify(P))).catch(()=>{}).finally(()=>{saving=false;if(again){again=false;save()}});
+}
+function streak(){const s=new Set(P.days);let n=0;const d=new Date();if(!s.has(today()))d.setDate(d.getDate()-1);
+  for(;;){const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(s.has(k)){n++;d.setDate(d.getDate()-1)}else break}return n}
+function setLearned(id,v){if(v){P.learned[id]=Date.now();touch()}else delete P.learned[id];save();renderAll()}
+function setSaved(id,v){if(v)P.saved[id]=1;else delete P.saved[id];save();renderAll()}
+
+// ---------- icons ----------
+const I={
+play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>',
+pause:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>',
+check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg>',
+star:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8z"/></svg>',
+starO:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8z"/></svg>',
+sound:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
+mute:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4zM17 9l5 6M22 9l-5 6"/></svg>',
+close:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+leaf:'<svg class="leaf" viewBox="0 0 70 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7h24M44 7h24"/><path d="M35 2c3 2 3 8 0 10-3-2-3-8 0-10z" fill="currentColor"/></svg>'
+};
+const plant=l=>l?'<svg viewBox="0 0 40 40"><path d="M20 36V18" stroke="#4f8a5b" stroke-width="2.4"/><path d="M20 22C10 22 7 14 8 8c8 0 12 5 12 14zM20 18c0-8 5-13 13-13 1 7-3 13-13 13z" fill="#7fbf7f"/><ellipse cx="20" cy="36" rx="9" ry="2.5" fill="#c9a77d"/></svg>'
+ :'<svg viewBox="0 0 40 40"><ellipse cx="20" cy="34" rx="9" ry="3" fill="#c9a77d"/><path d="M20 33v-5" stroke="#b9a58b" stroke-width="2.4"/><circle cx="20" cy="27" r="2.6" fill="#d8c3a5"/></svg>';
+
+// ---------- watercolour scene ----------
+const SKY=[["#f6c6a5","#fdebcb","#f9d27a"],["#aad5ef","#eef6ef","#fff1c4"],["#f2ae78","#fbe3b6","#ffd98a"],["#c8b6e2","#f8cdb4","#ffe0a8"],["#9fd0e8","#f5ead0","#fff0c0"],["#f4bfa0","#fdf0d8","#ffd27a"]];
+let fid=0;
+function sceneSVG(k){const s=SKY[k%SKY.length],f='wc'+(++fid),g='sg'+fid,sx=60+(k*53)%240;
+return `<defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s[0]}"/><stop offset=".75" stop-color="${s[1]}"/></linearGradient>
+<filter id="${f}" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="3" seed="${k+3}"/><feDisplacementMap in="SourceGraphic" scale="14"/><feGaussianBlur stdDeviation="1.1"/></filter>
+<radialGradient id="${g}s"><stop offset="0" stop-color="${s[2]}"/><stop offset=".35" stop-color="${s[2]}" stop-opacity=".6"/><stop offset="1" stop-color="${s[2]}" stop-opacity="0"/></radialGradient></defs>
+<rect width="360" height="640" fill="url(#${g})"/>
+<circle cx="${sx}" cy="150" r="120" fill="url(#${g}s)"/><circle cx="${sx}" cy="150" r="34" fill="#fff6d8" opacity=".9"/>
+<g filter="url(#${f})" opacity=".85" fill="#fffaf2"><ellipse cx="${(sx+170)%360}" cy="90" rx="70" ry="18"/><ellipse cx="${(sx+140)%360}" cy="104" rx="46" ry="14"/><ellipse cx="${(sx+260)%360}" cy="210" rx="60" ry="14"/></g>
+<g filter="url(#${f})">
+<path d="M-20 470 C60 410 140 440 200 420 S330 380 380 420 V660 H-20Z" fill="#b8d9c0" opacity=".9"/>
+<path d="M-20 520 C70 470 150 500 230 480 S330 470 380 500 V660 H-20Z" fill="#8fc29a"/>
+<path d="M-20 580 C90 540 180 570 260 555 S340 550 380 565 V660 H-20Z" fill="#6ea883"/>
+<g fill="#4f8a5b"><ellipse cx="${(sx+40)%340+10}" cy="470" rx="16" ry="30"/><ellipse cx="${(sx+66)%340+10}" cy="480" rx="11" ry="22"/></g>
+<g fill="#f7b6a0"><circle cx="70" cy="600" r="4"/><circle cx="96" cy="612" r="3"/><circle cx="290" cy="605" r="4"/><circle cx="250" cy="620" r="3"/></g></g>`}
+const hero=k=>`<svg viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${sceneSVG(k)}</svg>`;
+
+// ---------- views ----------
+const views=['today','words','practice','progress'];
+function route(){let v=location.hash.slice(1);if(!views.includes(v))v='today';
+  for(const n of views){$('#v-'+n).hidden=n!==v}
+  document.querySelectorAll('nav.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v));
+  if(v==='practice'&&!quiz)renderPractice();window.scrollTo(0,0)}
+addEventListener('hashchange',route);
+
+function renderHeader(){$('#streak').textContent=streak();$('#lcount').textContent=Object.keys(P.learned).filter(byId).length}
+
+function renderToday(){const W=words(),w=W[W.length-1];const lv=!!P.learned[w.id],sv=!!P.saved[w.id];
+  const left=W.filter(x=>!P.learned[x.id]&&x.id!==w.id).slice(0,8);
+  $('#v-today').innerHTML=`<div class="hero">${hero(w.d)}<div class="card">
+  <span class="tag">Word of the Day • Day ${esc(w.d)}</span>
+  <div class="w disp" style="font-size:min(54px,calc(min(100vw - 110px,396px) / ${LW(w.w)}))">${esc(w.w)}</div><div class="p">${esc(w.p)}</div>${I.leaf}
+  <p class="m">${esc(w.m)}</p>
+  <div class="row"><button class="btn main" data-watch="${esc(w.id)}">${I.play} Watch the video</button></div>
+  <div class="row"><button class="btn ${lv?'on':''}" data-learn="${esc(w.id)}">${I.check} ${lv?'Learned':'I learned it'}</button>
+  <button class="btn ${sv?'on':''}" data-save="${esc(w.id)}" aria-label="Save word">${sv?I.star:I.starO} ${sv?'Saved':'Save'}</button>
+  <button class="btn" data-open="${esc(w.id)}">More</button></div></div></div>
+  <h2>Keep going</h2><p class="muted">${left.length?'Words you haven’t learned yet. Tap one to see it.':'You’ve learned every word so far. Lovely work!'}</p>
+  <ul class="list">${left.map(row).join('')}</ul>`}
+
+function row(w){const l=!!P.learned[w.id];return `<li><button class="item" data-open="${esc(w.id)}"><span class="day">Day<b>${esc(w.d)}</b></span>
+  <span><span class="t">${esc(w.w)}</span><span class="s">${esc(w.m)}</span></span>
+  <span>${l?'<svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="12" cy="12" r="10" stroke-width="1.6"/><path d="m7.5 12.5 3 3 6-6"/></svg>':P.saved[w.id]?'<span style="color:var(--gold);display:block;width:22px">'+I.star+'</span>':''}</span></button></li>`}
+
+let filt='all';
+const FL=[['all','All'],['new','Not learned'],['learned','Learned'],['saved','Saved']];
+function renderWords(){const q=$('#q').value.trim().toLowerCase();
+  $('#filters').innerHTML=FL.map(([k,n])=>`<button class="chip" data-f="${k}" aria-pressed="${filt===k}">${n}</button>`).join('');
+  const L=words().filter(w=>(filt==='all'||(filt==='new'&&!P.learned[w.id])||(filt==='learned'&&P.learned[w.id])||(filt==='saved'&&P.saved[w.id]))
+    &&(!q||(w.w+' '+w.m+' '+w.e+' day '+w.d).toLowerCase().includes(q)));
+  $('#wlist').innerHTML=L.length?L.map(row).join(''):'<li class="empty">No words match. Try another search.</li>'}
+$('#q').addEventListener('input',renderWords);
+
+function openSheet(id){const w=byId(id);if(!w)return;const lv=!!P.learned[w.id],sv=!!P.saved[w.id];
+  $('#sbody').innerHTML=`<button class="x" data-close aria-label="Close">${I.close}</button>
+  <span class="tag" style="font-weight:800;color:var(--brown)">Day ${esc(w.d)}</span>
+  <h3 id="sw" style="font-size:min(40px,calc(min(100vw - 40px,580px) / ${LW(w.w)}))">${esc(w.w)}</h3><div class="p">${esc(w.p)} <button class="btn" data-say="${esc(w.id)}" style="min-height:40px;padding:6px 12px;margin-left:6px" aria-label="Hear the word">${I.sound}</button></div>
+  <div class="row" style="justify-content:flex-start"><button class="btn main" data-watch="${esc(w.id)}">${I.play} Watch video</button>
+  <button class="btn ${lv?'on':''}" data-learn="${esc(w.id)}">${I.check} ${lv?'Learned':'I learned it'}</button>
+  <button class="btn ${sv?'on':''}" data-save="${esc(w.id)}">${sv?I.star:I.starO} ${sv?'Saved':'Save'}</button></div>
+  <div class="blk" style="margin-top:14px"><h4>Meaning</h4><p style="font-size:18px">${esc(w.m)}</p></div>
+  <div class="blk"><h4>Example</h4><p style="font-size:18px"><i>${esc(w.e)}</i></p></div>
+  ${w.x&&w.x.length?`<div class="blk"><h4>You feel it when…</h4><ul>${w.x.map(t=>'<li>'+esc(t)+'</li>').join('')}</ul></div>`:''}
+  ${w.s?`<div class="blk"><h4>A real moment</h4><p>${esc(w.s)}</p></div>`:''}
+  ${w.t?`<div class="blk"><h4>Tip</h4><p>${esc(w.t)}</p></div>`:''}`;
+  $('#sheet').hidden=false;$('#sheet .x').focus()}
+function closeSheet(){$('#sheet').hidden=true}
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+
+// ---------- speech ----------
+let tts=null,muted=false,bv=null;
+const clean=t=>String(t).replace(/ & /g,' and ').replace(/ vs /gi,' versus ').replace(/\s+/g,' ').trim();
+function pickVoice(){try{const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));if(!vs.length)return null;
+  const sc=v=>{const n=v.name;let s=0;if(/natural|neural|enhanced|premium|online/i.test(n))s+=10;if(/google/i.test(n))s+=6;if(/samantha|karen|catherine|serena|moira|tessa|aria|jenny|libby|sonia|natasha|ava|zoe/i.test(n))s+=5;if(/AU/i.test(v.lang))s+=2;if(/GB|US/i.test(v.lang))s+=1;if(/compact|novelty|whisper|zarvox|bells|bubbles|cellos|trinoids|albert|fred|junior|ralph|bahh|boing|organ|jester|superstar/i.test(n))s-=30;return s};
+  return vs.sort((a,b)=>sc(b)-sc(a))[0]}catch(e){return null}}
+if('speechSynthesis' in window){bv=pickVoice();try{speechSynthesis.addEventListener('voiceschanged',()=>{bv=pickVoice()})}catch(e){}}
+async function speak(text,rate){if(muted)return;text=clean(text);
+  if(tts){try{await tts.speak(text,{voice:'buttery',language:'en',rate:rate||1})}catch(e){if(e&&e.code==='stopped')throw e}return}
+  if('speechSynthesis' in window){return new Promise(r=>{try{const u=new SpeechSynthesisUtterance(text);if(bv){u.voice=bv;u.lang=bv.lang}else u.lang='en-AU';u.rate=1;u.pitch=1;u.onend=r;u.onerror=r;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){r()}})}}
+function hush(){try{tts&&tts.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
+
+// ---------- video ----------
+let V=null;
+function scenes(w){const d='Day '+w.d;return[
+ {c:`<div class="lab">Word of the Day • ${esc(d)}</div><div class="vw" style="font-size:min(13cqw,6.4cqh,${(74/LW(w.w)).toFixed(1)}cqw)">${esc(w.w)}</div><div class="vp">${esc(w.p)}</div>${I.leaf}<div class="vh">${esc(w.h)}</div>`,
+  n:`Here's your word for ${d}: ${w.w}. ${w.h}`},
+ {c:`<div class="lab">${esc(d)} · Daily English Vocabulary</div><div class="vw" style="font-size:min(13cqw,6.4cqh,${(74/LW(w.w)).toFixed(1)}cqw)">${esc(w.w)}</div><span class="pill">What does it mean?</span><p class="vt">${esc(w.m)}</p>`,
+  n:`So, what does ${w.w} mean? ${w.m}.`},
+ {c:`<div class="vh">You feel it when…</div>${I.leaf}${(w.x||[]).map(t=>`<p class="vt">${esc(t)}</p>`).join(I.leaf)}`,
+  n:`Here are a few moments when you might use it. ${(w.x||[]).join('. ')}.`},
+ {c:`<div class="vh">A real moment</div>${I.leaf}<p class="vt">${esc(w.s)}</p>`,n:w.s?`Here's a little story. ${w.s}`:''},
+ {c:`<div class="vh">Use it in a sentence</div>${I.leaf}<p class="vt"><i>${esc(w.e)}</i></p>${w.t?`<div class="tip">Tip: ${esc(w.t)}</div>`:''}`,
+  n:`Now let's use it in a sentence. ${w.e}${w.t?" And here's a quick tip. "+w.t:''}`},
+ {c:`<span class="pill">${esc(d)}</span><div class="vw" style="font-size:min(13cqw,6.4cqh,${(74/LW(w.w)).toFixed(1)}cqw)">${esc(w.w)}</div><div class="vp">${esc(w.p)}</div>${I.leaf}<p class="vt">Say it out loud three times.</p><p class="vt">One new word every day.</p>
+  <div class="row"><button class="btn ${P.learned[w.id]?'on':'main'}" data-vlearn="${esc(w.id)}">${I.check} ${P.learned[w.id]?'Learned':'I learned it'}</button><button class="btn" data-vagain>Watch again</button></div>`,
+  n:`${w.w}. Try saying it out loud three times. Well done, and see you tomorrow for a new word!`}
+].filter(s=>s.n&&s.n.trim())}
+function openVideo(id){const w=byId(id);if(!w)return;closeSheet();
+  V={w,S:scenes(w),i:0,paused:false,tok:0,t0:0,dur:0,raf:0};touch();P.seen=P.seen||{};P.seen[w.id]=1;save();renderHeader();
+  $('#vday').textContent='Day '+w.d;$('#bars').innerHTML=V.S.map(()=>'<i><b></b></i>').join('');
+  $('#player').hidden=false;setIcons();show(0);$('#vclose').focus()}
+function setIcons(){$('#vplay').innerHTML=V&&V.paused?I.play:I.pause;$('#vplay').setAttribute('aria-label',V&&V.paused?'Play':'Pause');$('#vsound').innerHTML=muted?I.mute:I.sound;$('#vsound').setAttribute('aria-label',muted?'Turn sound on':'Mute')}
+async function show(i){if(!V)return;V.i=Math.max(0,Math.min(i,V.S.length-1));const tok=++V.tok,s=V.S[V.i];hush();
+  $('#vbg').innerHTML=sceneSVG(V.w.d+V.i);$('#scene').innerHTML=`<div class="vcard">${s.c}</div>`;
+  [...$('#bars').children].forEach((b,k)=>b.firstChild.style.width=k<V.i?'100%':'0');
+  const est=Math.max(5200,s.n.split(/\s+/).length*420);V.t0=performance.now();V.dur=est;anim(tok);
+  if(V.paused)return;
+  const t=performance.now();try{await speak(s.n)}catch(e){return}
+  if(!V||tok!==V.tok||V.paused)return;
+  const wait=Math.max(1000,est-(performance.now()-t));V.dur=(performance.now()-V.t0)+wait;
+  await new Promise(r=>setTimeout(r,wait));
+  if(V&&tok===V.tok&&!V.paused&&V.i<V.S.length-1)show(V.i+1)}
+function anim(tok){cancelAnimationFrame(V.raf);const b=$('#bars').children[V.i].firstChild;
+  const f=()=>{if(!V||tok!==V.tok)return;if(!V.paused){b.style.width=Math.min(100,(performance.now()-V.t0)/V.dur*100)+'%'}V.raf=requestAnimationFrame(f)};f()}
+function closeVideo(){if(!V)return;V.tok++;cancelAnimationFrame(V.raf);hush();V=null;$('#player').hidden=true;renderAll()}
+$('#vclose').onclick=closeVideo;
+$('#tapR').onclick=()=>V&&(V.i<V.S.length-1?show(V.i+1):closeVideo());
+$('#tapL').onclick=()=>V&&show(V.i-1);
+$('#vplay').onclick=()=>{if(!V)return;V.paused=!V.paused;setIcons();if(V.paused){V.tok++;hush()}else show(V.i)};
+$('#vsound').onclick=()=>{muted=!muted;setIcons();if(muted)hush();else if(V&&!V.paused)show(V.i)};
+addEventListener('keydown',e=>{if(V){if(e.key==='ArrowRight')$('#tapR').click();else if(e.key==='ArrowLeft')$('#tapL').click();else if(e.key==='Escape')closeVideo();else if(e.key===' '){e.preventDefault();$('#vplay').click()}}else if(e.key==='Escape')closeSheet()});
+
+// ---------- practice ----------
+let quiz=null;
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function blank(w){const first=w.w.split(/[ &]/)[0].toLowerCase();const re=new RegExp('\\b'+first.slice(0,Math.max(4,first.length-3))+'\\w*','gi');const s=w.e.replace(re,'_____');return s===w.e?null:s}
+function newQuiz(pool){const W=words();pool=shuf(pool&&pool.length>=1?pool:W).slice(0,10);
+  quiz={i:0,r:0,qs:pool.map(w=>{const b=Math.random()<.5&&blank(w);return{w,type:b?'b':'m',q:b||w.m,opts:shuf([w,...shuf(W.filter(o=>o.id!==w.id)).slice(0,3)])}}),done:false,picked:null}}
+function renderPractice(){const el=$('#v-practice');const W=words();
+  if(!quiz){const nl=W.filter(w=>!P.learned[w.id]),sv=W.filter(w=>P.saved[w.id]),ln=W.filter(w=>P.learned[w.id]);
+   el.innerHTML=`<h2>Practice</h2><p class="muted">10 quick questions. Pick the right word for each meaning or sentence.</p>
+   <div class="list" style="margin-top:14px">
+   <button class="item" data-quiz="all"><span class="day">All<b>${W.length}</b></span><span><span class="t">Mixed words</span><span class="s">Every word from the series</span></span></button>
+   <button class="item" data-quiz="learned" ${ln.length?'':'disabled'}><span class="day">Done<b>${ln.length}</b></span><span><span class="t">Revise learned words</span><span class="s">${ln.length?'Keep them fresh':'Mark words as learned first'}</span></span></button>
+   <button class="item" data-quiz="saved" ${sv.length?'':'disabled'}><span class="day">Saved<b>${sv.length}</b></span><span><span class="t">My saved words</span><span class="s">${sv.length?'The ones you starred':'Star words to practise them here'}</span></span></button>
+   <button class="item" data-quiz="new" ${nl.length?'':'disabled'}><span class="day">New<b>${nl.length}</b></span><span><span class="t">Words not learned yet</span><span class="s">Try before you learn</span></span></button></div>`;return}
+  if(quiz.done){const n=quiz.qs.length;el.innerHTML=`<h2>Well done!</h2><div class="qcard" style="text-align:center"><div class="big">${quiz.r}/${n}</div>
+   <p>${quiz.r===n?'Perfect score!':quiz.r>=n*.7?'Great work. Your words are growing.':'Good try. Watch the videos and try again.'}</p>
+   <div class="row"><button class="btn main" data-qagain>Try another round</button><button class="btn" data-qhome>Back</button></div></div>`;return}
+  const q=quiz.qs[quiz.i];
+  el.innerHTML=`<h2>Question ${quiz.i+1} of ${quiz.qs.length}</h2><div class="qcard"><div class="qbar"><i style="width:${quiz.i/quiz.qs.length*100}%"></i></div>
+  <div class="muted">${q.type==='b'?'Fill the gap':'Which word means…'}</div><div class="qq">${esc(q.q)}</div>
+  <div class="opts">${q.opts.map(o=>{let c='';if(quiz.picked){if(o.id===q.w.id)c='right';else if(o.id===quiz.picked)c='wrong'}return `<button class="opt ${c}" data-ans="${esc(o.id)}" ${quiz.picked?'disabled':''}>${esc(o.w)}</button>`}).join('')}</div>
+  ${quiz.picked?`<p style="margin:14px 0 0"><b>${esc(q.w.w)}</b> — ${esc(q.w.m)}</p><div class="row" style="justify-content:flex-start"><button class="btn main" data-qnext>${quiz.i+1<quiz.qs.length?'Next':'See score'}</button><button class="btn" data-watch="${esc(q.w.id)}">${I.play} Video</button></div>`:''}</div>`}
+function answer(id){const q=quiz.qs[quiz.i];quiz.picked=id;const ok=id===q.w.id;if(ok){quiz.r++;P.right[q.w.id]=(P.right[q.w.id]||0)+1}
+  P.quiz.t++;if(ok)P.quiz.r++;touch();save();renderHeader();renderPractice()}
+
+// ---------- progress ----------
+function renderProgress(){const W=words(),L=W.filter(w=>P.learned[w.id]).length,pct=W.length?Math.round(L/W.length*100):0;
+  const acc=P.quiz.t?Math.round(P.quiz.r/P.quiz.t*100)+'%':'–';
+  const el=$('#v-progress');
+  el.innerHTML=`<h2>Your word garden</h2><p class="muted">Every word you learn grows a plant. Your progress is saved in this browser.</p>
+  <div class="kpis"><div class="kpi"><b>${L}<small style="font-size:.5em">/${W.length}</small></b><span>words learned</span></div>
+  <div class="kpi"><b>${streak()}</b><span>day streak</span></div><div class="kpi"><b>${acc}</b><span>quiz score</span></div></div>
+  <div style="margin:16px 0 4px;display:flex;justify-content:space-between;font-weight:700"><span>Series progress</span><span>${pct}%</span></div>
+  <div class="bar"><i style="width:${pct}%"></i></div>
+  <div class="garden">${W.map(w=>`<button class="plant ${P.learned[w.id]?'l':''}" data-open="${esc(w.id)}" title="${esc(w.w)}">${plant(!!P.learned[w.id])}${esc(w.w.split(/ (?:&|vs) /)[0])}</button>`).join('')}</div>
+  <p class="note" id="syncnote">Saved on this device. Open the app on the same phone or browser to keep your progress.</p>
+  <div id="ownerbox"></div>`;renderOwner()}
+
+function renderOwner(){const box=$('#ownerbox');if(!box)return;if(!owner||!db){box.innerHTML='';return}
+  const nd=Math.max(...words().map(w=>w.d))+1;
+  box.innerHTML=`<h2>Add a new day’s word</h2><p class="muted">Only you see this. New words appear for everyone straight away.</p>
+  <form class="add qcard" id="addf"><div class="two"><label>Day<input name="d" type="number" min="1" value="${nd}" required></label><label>Word<input name="w" required></label></div>
+  <label>Pronunciation<input name="p" placeholder="e.g. ih-FEM-er-ul" required></label><label>Meaning<input name="m" required></label>
+  <label>Hook question<input name="h" placeholder="e.g. Nervous before something big?"></label><label>Example sentence<input name="e" required></label>
+  <label>You feel it when… (one per line, up to 3)<textarea name="x" rows="3"></textarea></label><label>A real moment (short story)<textarea name="s" rows="3"></textarea></label>
+  <label>Tip (optional)<input name="t"></label><button class="btn main" type="submit">Add word</button><p class="note" id="addmsg"></p></form>`;
+  $('#addf').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),g=k=>String(f.get(k)||'').trim();
+    const w={d:+g('d'),w:g('w'),p:g('p'),m:g('m'),h:g('h')||('Do you know the word '+g('w')+'?'),e:g('e'),x:g('x').split('\n').map(s=>s.trim()).filter(Boolean).slice(0,3),s:g('s'),t:g('t')};
+    w.id=slug(w.w);$('#addmsg').textContent='Saving…';
+    try{await db.doc('words/'+w.id).set(w);$('#addmsg').textContent='Added! '+w.w+' is now live.';e.target.reset()}catch(err){$('#addmsg').textContent='Could not save. Please try again.'}}}
+
+function renderAll(){renderHeader();renderToday();renderWords();if(!$('#v-practice').hidden||!quiz)renderPractice();renderProgress()}
+
+// ---------- clicks ----------
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.watch){openVideo(d.watch)}else if(d.open){openSheet(d.open)}else if(d.close!==undefined){closeSheet()}
+  else if(d.learn){setLearned(d.learn,!P.learned[d.learn]);if(!$('#sheet').hidden)openSheet(d.learn)}
+  else if(d.save){setSaved(d.save,!P.saved[d.save]);if(!$('#sheet').hidden)openSheet(d.save)}
+  else if(d.say){const w=byId(d.say);w&&speak(w.w.replace(/ vs | & /,', and, ')).catch(()=>{})}
+  else if(d.vlearn){P.learned[d.vlearn]=Date.now();touch();save();b.className='btn on';b.innerHTML=I.check+' Learned';renderHeader()}
+  else if(d.vagain!==undefined){V&&show(0)}
+  else if(d.f){filt=d.f;renderWords()}
+  else if(d.quiz){const W=words();newQuiz(d.quiz==='learned'?W.filter(w=>P.learned[w.id]):d.quiz==='saved'?W.filter(w=>P.saved[w.id]):d.quiz==='new'?W.filter(w=>!P.learned[w.id]):W);renderPractice()}
+  else if(d.ans){answer(d.ans)}
+  else if(d.qnext!==undefined){quiz.i++;quiz.picked=null;if(quiz.i>=quiz.qs.length)quiz.done=true;renderPractice()}
+  else if(d.qagain!==undefined){newQuiz();renderPractice()}
+  else if(d.qhome!==undefined){quiz=null;renderPractice()}
+});
+
+touch();save();renderAll();route();
+
+// ---------- account + shared words ----------
+(async()=>{
+  // Standalone website: no account, no cloud. Uses the device's own voice and saves progress in the browser.
+  const claude=window.claude;if(!claude)return;
+  try{tts=await claude.use('tts')}catch(e){}
+  try{db=await claude.use('db')}catch(e){db=null}
+  let user=null;try{user=await claude.use('user')}catch(e){}
+  if(user){try{owner=!!(await user.isOwner())}catch(e){}try{uid=await user.id()}catch(e){}}
+  if(!db)return;
+  db.collection('words').onSnapshot(snap=>{extra=snap.docs.map(d=>{const v=d.data();return{id:String(v.id||d.id),d:+v.d||0,w:String(v.w||''),p:String(v.p||''),m:String(v.m||''),h:String(v.h||''),e:String(v.e||''),x:Array.isArray(v.x)?v.x.map(String).slice(0,3):[],s:String(v.s||''),t:String(v.t||'')}}).filter(w=>w.w&&w.d);if(!V)renderAll()},()=>{});
+  if(!uid){renderAll();return}
+  const ref=db.doc('data/users/'+uid+'/state/progress');
+  const timer=setTimeout(()=>{},10000);
+  let first=true;
+  ref.onSnapshot(snap=>{if(snap.metadata&&snap.metadata.fromCache&&!snap.exists)return;clearTimeout(timer);
+    if(snap.exists){const r=snap.data()||{};
+      P.learned=Object.assign({},r.learned||{},P.learned);P.saved=first?Object.assign({},r.saved||{},P.saved):Object.assign({},r.saved||{});
+      for(const[k,v]of Object.entries(r.right||{}))P.right[k]=Math.max(P.right[k]||0,v);
+      if(first&&r.quiz){P.quiz={r:Math.max(P.quiz.r,r.quiz.r||0),t:Math.max(P.quiz.t,r.quiz.t||0)}}
+      P.days=[...new Set([...(r.days||[]),...P.days])].sort().slice(-400)}
+    const wasFirst=first;first=false;synced=true;if(wasFirst)save();if(!V)renderAll()},()=>{clearTimeout(timer);synced=true;renderAll()});
+})();
+}
+</script>
+</body>
+</html>
