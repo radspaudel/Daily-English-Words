@@ -176,7 +176,7 @@ form.add input,form.add textarea{font-size:16px;padding:10px 12px;border-radius:
     <button class="tapL" id="tapL" aria-label="Previous scene"></button>
     <button class="tapR" id="tapR" aria-label="Next scene"></button>
     <div class="scene" id="scene"></div>
-    <div class="cap" id="vcap">Tap left or right to skip</div>
+    <div class="cap" id="vcap">Tap left or right to skip · Voice by ElevenLabs</div>
   </div>
 </div>
 
@@ -328,57 +328,68 @@ function openSheet(id){const w=byId(id);if(!w)return;const lv=!!P.learned[w.id],
 function closeSheet(){$('#sheet').hidden=true}
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 
-// ---------- speech ----------
-let tts=null,muted=false,bv=null;
-const clean=t=>String(t).replace(/ & /g,' and ').replace(/ vs /gi,' versus ').replace(/\s+/g,' ').trim();
-function pickVoice(){try{const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));if(!vs.length)return null;
-  const sc=v=>{const n=v.name;let s=0;if(/natural|neural|enhanced|premium|online/i.test(n))s+=10;if(/google/i.test(n))s+=6;if(/samantha|karen|catherine|serena|moira|tessa|aria|jenny|libby|sonia|natasha|ava|zoe/i.test(n))s+=5;if(/AU/i.test(v.lang))s+=2;if(/GB|US/i.test(v.lang))s+=1;if(/compact|novelty|whisper|zarvox|bells|bubbles|cellos|trinoids|albert|fred|junior|ralph|bahh|boing|organ|jester|superstar/i.test(n))s-=30;return s};
-  return vs.sort((a,b)=>sc(b)-sc(a))[0]}catch(e){return null}}
-if('speechSynthesis' in window){bv=pickVoice();try{speechSynthesis.addEventListener('voiceschanged',()=>{bv=pickVoice()})}catch(e){}}
-async function speak(text,rate){if(muted)return;text=clean(text);
-  if(tts){try{await tts.speak(text,{voice:'buttery',language:'en',rate:rate||1})}catch(e){if(e&&e.code==='stopped')throw e}return}
-  if('speechSynthesis' in window){return new Promise(r=>{try{const u=new SpeechSynthesisUtterance(text);if(bv){u.voice=bv;u.lang=bv.lang}else u.lang='en-AU';u.rate=1;u.pitch=1;u.onend=r;u.onerror=r;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){r()}})}}
-function hush(){try{tts&&tts.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
+// ---------- speech (ElevenLabs recordings in audio/<word-id>-a.mp3 and -b.mp3) ----------
+let tts=null,muted=false,clip=null,clipDone=null;
+function playClip(k){if(muted||!k)return Promise.resolve();hush();
+  return new Promise(res=>{const r=()=>{duck(false);res()};try{const a=new Audio('audio/'+k+'.mp3');clip=a;clipDone=r;a.onended=r;a.onerror=r;duck(true);const p=a.play();if(p&&p.catch)p.catch(()=>r())}catch(e){r()}})}
+// ---------- soft background music (made in the browser, no files, no credits) ----------
+let AC=null,mus=null;
+function note(f,t,dur,vol,out){const o=AC.createOscillator(),o2=AC.createOscillator(),e=AC.createGain(),e2=AC.createGain();
+  o.type='sine';o.frequency.value=f;o2.type='triangle';o2.frequency.value=f*2;e2.gain.value=.2;o2.connect(e2);e2.connect(e);o.connect(e);e.connect(out);
+  e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(vol,t+.04);e.gain.exponentialRampToValueAtTime(.0005,t+dur);
+  o.start(t);o2.start(t);o.stop(t+dur+.1);o2.stop(t+dur+.1)}
+function musicStart(){if(muted||mus)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.resume)AC.resume();
+  const g=AC.createGain();g.gain.setValueAtTime(0,AC.currentTime);g.gain.linearRampToValueAtTime(.5,AC.currentTime+2);g.connect(AC.destination);
+  const d=AC.createDelay();d.delayTime.value=.33;const fb=AC.createGain();fb.gain.value=.3;d.connect(fb);fb.connect(d);d.connect(g);
+  const bus=AC.createGain();bus.connect(g);bus.connect(d);
+  const CH=[[261.63,329.63,392],[220,261.63,329.63],[174.61,220,261.63],[196,246.94,293.66]],MEL=[523.25,587.33,659.25,783.99,880];
+  let step=0;const tick=()=>{const t=AC.currentTime+.05;if(step%8===0)CH[(step/8|0)%4].forEach(f=>note(f,t,4.4,.045,bus));
+    if(step%2===0&&Math.random()<.6)note(MEL[Math.random()*MEL.length|0],t,1.8,.035,bus);step++};
+  tick();mus={g,id:setInterval(tick,560)}}catch(e){mus=null}}
+function musicStop(){if(!mus)return;const m=mus;mus=null;clearInterval(m.id);try{m.g.gain.cancelScheduledValues(AC.currentTime);m.g.gain.setTargetAtTime(0,AC.currentTime,.35);setTimeout(()=>{try{m.g.disconnect()}catch(e){}},2500)}catch(e){}}
+function duck(on){if(mus&&AC){try{mus.g.gain.cancelScheduledValues(AC.currentTime);mus.g.gain.setTargetAtTime(on?.18:.5,AC.currentTime,.25)}catch(e){}}}
+async function speak(text,rate){}
+function hush(){try{if(clip){clip.pause();clip=null}}catch(e){}if(clipDone){const r=clipDone;clipDone=null;r()}}
 
 // ---------- video ----------
 let V=null;
 function scenes(w){const d='Day '+w.d;return[
- {c:`<div class="lab">Word of the Day • ${esc(d)}</div><div class="vw" style="font-size:min(13cqw,6.4cqh,${(74/LW(w.w)).toFixed(1)}cqw)">${esc(w.w)}</div><div class="vp">${esc(w.p)}</div>${I.leaf}<div class="vh">${esc(w.h)}</div>`,
+ {c:`<div class="lab">Word of the Day • ${esc(d)}</div><div class="vw" style="font-size:min(13cqw,6.4cqh,${(74/LW(w.w)).toFixed(1)}cqw)">${esc(w.w)}</div><div class="vp">${esc(w.p)}</div>${I.leaf}<div class="vh">${esc(w.h)}</div>`,a:'intro',
   n:`Here's your word for ${d}: ${w.w}. ${w.h}`},
- {c:`<div class="lab">${esc(d)} · Daily English Vocabulary</div><div class="vw" style="font-size:min(13cqw,6.4cqh,${(74/LW(w.w)).toFixed(1)}cqw)">${esc(w.w)}</div><span class="pill">What does it mean?</span><p class="vt">${esc(w.m)}</p>`,
+ {c:`<div class="lab">${esc(d)} · Daily English Vocabulary</div><div class="vw" style="font-size:min(13cqw,6.4cqh,${(74/LW(w.w)).toFixed(1)}cqw)">${esc(w.w)}</div><span class="pill">What does it mean?</span><p class="vt">${esc(w.m)}</p>`,a:w.id+'-a',
   n:`So, what does ${w.w} mean? ${w.m}.`},
  {c:`<div class="vh">You feel it when…</div>${I.leaf}${(w.x||[]).map(t=>`<p class="vt">${esc(t)}</p>`).join(I.leaf)}`,
   n:`Here are a few moments when you might use it. ${(w.x||[]).join('. ')}.`},
  {c:`<div class="vh">A real moment</div>${I.leaf}<p class="vt">${esc(w.s)}</p>`,n:w.s?`Here's a little story. ${w.s}`:''},
- {c:`<div class="vh">Use it in a sentence</div>${I.leaf}<p class="vt"><i>${esc(w.e)}</i></p>${w.t?`<div class="tip">Tip: ${esc(w.t)}</div>`:''}`,
+ {c:`<div class="vh">Use it in a sentence</div>${I.leaf}<p class="vt"><i>${esc(w.e)}</i></p>${w.t?`<div class="tip">Tip: ${esc(w.t)}</div>`:''}`,a:w.id+'-b',
   n:`Now let's use it in a sentence. ${w.e}${w.t?" And here's a quick tip. "+w.t:''}`},
  {c:`<span class="pill">${esc(d)}</span><div class="vw" style="font-size:min(13cqw,6.4cqh,${(74/LW(w.w)).toFixed(1)}cqw)">${esc(w.w)}</div><div class="vp">${esc(w.p)}</div>${I.leaf}<p class="vt">Say it out loud three times.</p><p class="vt">One new word every day.</p>
-  <div class="row"><button class="btn ${P.learned[w.id]?'on':'main'}" data-vlearn="${esc(w.id)}">${I.check} ${P.learned[w.id]?'Learned':'I learned it'}</button><button class="btn" data-vagain>Watch again</button></div>`,
+  <div class="row"><button class="btn ${P.learned[w.id]?'on':'main'}" data-vlearn="${esc(w.id)}">${I.check} ${P.learned[w.id]?'Learned':'I learned it'}</button><button class="btn" data-vagain>Watch again</button></div>`,a:'outro',
   n:`${w.w}. Try saying it out loud three times. Well done, and see you tomorrow for a new word!`}
 ].filter(s=>s.n&&s.n.trim())}
 function openVideo(id){const w=byId(id);if(!w)return;closeSheet();
   V={w,S:scenes(w),i:0,paused:false,tok:0,t0:0,dur:0,raf:0};touch();P.seen=P.seen||{};P.seen[w.id]=1;save();renderHeader();
   $('#vday').textContent='Day '+w.d;$('#bars').innerHTML=V.S.map(()=>'<i><b></b></i>').join('');
-  $('#player').hidden=false;setIcons();show(0);$('#vclose').focus()}
+  $('#player').hidden=false;setIcons();musicStart();show(0);$('#vclose').focus()}
 function setIcons(){$('#vplay').innerHTML=V&&V.paused?I.play:I.pause;$('#vplay').setAttribute('aria-label',V&&V.paused?'Play':'Pause');$('#vsound').innerHTML=muted?I.mute:I.sound;$('#vsound').setAttribute('aria-label',muted?'Turn sound on':'Mute')}
 async function show(i){if(!V)return;V.i=Math.max(0,Math.min(i,V.S.length-1));const tok=++V.tok,s=V.S[V.i];hush();
   $('#vbg').innerHTML=sceneSVG(V.w.d+V.i);$('#scene').innerHTML=`<div class="vcard">${s.c}</div>`;
   [...$('#bars').children].forEach((b,k)=>b.firstChild.style.width=k<V.i?'100%':'0');
   const est=Math.max(5200,s.n.split(/\s+/).length*420);V.t0=performance.now();V.dur=est;anim(tok);
   if(V.paused)return;
-  const t=performance.now();try{await speak(s.n)}catch(e){return}
+  const t=performance.now();try{await playClip(s.a)}catch(e){return}
   if(!V||tok!==V.tok||V.paused)return;
   const wait=Math.max(1000,est-(performance.now()-t));V.dur=(performance.now()-V.t0)+wait;
   await new Promise(r=>setTimeout(r,wait));
   if(V&&tok===V.tok&&!V.paused&&V.i<V.S.length-1)show(V.i+1)}
 function anim(tok){cancelAnimationFrame(V.raf);const b=$('#bars').children[V.i].firstChild;
   const f=()=>{if(!V||tok!==V.tok)return;if(!V.paused){b.style.width=Math.min(100,(performance.now()-V.t0)/V.dur*100)+'%'}V.raf=requestAnimationFrame(f)};f()}
-function closeVideo(){if(!V)return;V.tok++;cancelAnimationFrame(V.raf);hush();V=null;$('#player').hidden=true;renderAll()}
+function closeVideo(){if(!V)return;V.tok++;cancelAnimationFrame(V.raf);hush();musicStop();V=null;$('#player').hidden=true;renderAll()}
 $('#vclose').onclick=closeVideo;
 $('#tapR').onclick=()=>V&&(V.i<V.S.length-1?show(V.i+1):closeVideo());
 $('#tapL').onclick=()=>V&&show(V.i-1);
-$('#vplay').onclick=()=>{if(!V)return;V.paused=!V.paused;setIcons();if(V.paused){V.tok++;hush()}else show(V.i)};
-$('#vsound').onclick=()=>{muted=!muted;setIcons();if(muted)hush();else if(V&&!V.paused)show(V.i)};
+$('#vplay').onclick=()=>{if(!V)return;V.paused=!V.paused;setIcons();if(V.paused){V.tok++;hush();musicStop()}else{musicStart();show(V.i)}};
+$('#vsound').onclick=()=>{muted=!muted;setIcons();if(muted){hush();musicStop()}else if(V&&!V.paused){musicStart();show(V.i)}};
 addEventListener('keydown',e=>{if(V){if(e.key==='ArrowRight')$('#tapR').click();else if(e.key==='ArrowLeft')$('#tapL').click();else if(e.key==='Escape')closeVideo();else if(e.key===' '){e.preventDefault();$('#vplay').click()}}else if(e.key==='Escape')closeSheet()});
 
 // ---------- practice ----------
@@ -439,7 +450,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(d.watch){openVideo(d.watch)}else if(d.open){openSheet(d.open)}else if(d.close!==undefined){closeSheet()}
   else if(d.learn){setLearned(d.learn,!P.learned[d.learn]);if(!$('#sheet').hidden)openSheet(d.learn)}
   else if(d.save){setSaved(d.save,!P.saved[d.save]);if(!$('#sheet').hidden)openSheet(d.save)}
-  else if(d.say){const w=byId(d.say);w&&speak(w.w.replace(/ vs | & /,', and, ')).catch(()=>{})}
+  else if(d.say){playClip(d.say+'-a')}
   else if(d.vlearn){P.learned[d.vlearn]=Date.now();touch();save();b.className='btn on';b.innerHTML=I.check+' Learned';renderHeader()}
   else if(d.vagain!==undefined){V&&show(0)}
   else if(d.f){filt=d.f;renderWords()}
