@@ -156,6 +156,7 @@ form.add input,form.add textarea{font-size:16px;padding:10px 12px;border-radius:
     <h2>All words</h2>
     <input class="search" id="q" type="search" placeholder="Search a word or meaning" aria-label="Search words">
     <div class="chips" id="filters"></div>
+    <div class="chips" id="sorts" aria-label="Sort words"></div>
     <ul class="list" id="wlist"></ul>
   </section>
   <section id="v-practice" hidden></section>
@@ -307,10 +308,14 @@ function row(w){const l=!!P.learned[w.id];return `<li><button class="item" data-
 
 let filt='all';
 const FL=[['all','All'],['new','Not learned'],['learned','Learned'],['saved','Saved']];
+let sortBy='day';try{if(localStorage.getItem('vsort')==='az')sortBy='az'}catch(e){}
+const SL=[['day','By day'],['az','A to Z']];
 function renderWords(){const q=$('#q').value.trim().toLowerCase();
   $('#filters').innerHTML=FL.map(([k,n])=>`<button class="chip" data-f="${k}" aria-pressed="${filt===k}">${n}</button>`).join('');
   const L=words().filter(w=>(filt==='all'||(filt==='new'&&!P.learned[w.id])||(filt==='learned'&&P.learned[w.id])||(filt==='saved'&&P.saved[w.id]))
     &&(!q||(w.w+' '+w.m+' '+w.e+' day '+w.d).toLowerCase().includes(q)));
+  $('#sorts').innerHTML='<span class="muted" style="align-self:center;font-size:14px;font-weight:700">Sort:</span>'+SL.map(([k,n])=>`<button class="chip" data-sort="${k}" aria-pressed="${sortBy===k}">${n}</button>`).join('');
+  if(sortBy==='az')L.sort((a,b)=>a.w.localeCompare(b.w,'en',{sensitivity:'base'})||a.d-b.d);
   $('#wlist').innerHTML=L.length?L.map(row).join(''):'<li class="empty">No words match. Try another search.</li>'}
 $('#q').addEventListener('input',renderWords);
 
@@ -464,6 +469,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(d.vlearn){P.learned[d.vlearn]=Date.now();touch();save();b.className='btn on';b.innerHTML=I.check+' Learned';renderHeader()}
   else if(d.vagain!==undefined){V&&show(0)}
   else if(d.f){filt=d.f;renderWords()}
+  else if(d.sort){sortBy=d.sort;try{localStorage.setItem('vsort',sortBy)}catch(e){}renderWords()}
   else if(d.quiz){const W=words();newQuiz(d.quiz==='learned'?W.filter(w=>P.learned[w.id]):d.quiz==='saved'?W.filter(w=>P.saved[w.id]):d.quiz==='new'?W.filter(w=>!P.learned[w.id]):W);renderPractice()}
   else if(d.ans){answer(d.ans)}
   else if(d.qnext!==undefined){quiz.i++;quiz.picked=null;if(quiz.i>=quiz.qs.length)quiz.done=true;renderPractice()}
